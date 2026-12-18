@@ -26,6 +26,7 @@ int pause(int);
 int uptime(void);
 int sync(void);
 int ps(void); // prototype for the new ps system call
+int sleep(int); // prototype for the new sleep system call
 
 // ulib.c
 int stat(const char *, struct stat *);

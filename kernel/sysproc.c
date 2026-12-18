@@ -117,3 +117,40 @@ sys_ps(void)
   procdump(); // print the process table to the console
   return 0;
 }
+
+//sleep(int)
+extern uint ticks;
+extern struct spinlock tickslock;
+
+uint64
+sys_sleep(void)
+{
+  int n;
+  uint ticks0;
+  // Retrieve the number of ticks from the user.
+  argint(0, &n);
+  // Handle non-positive sleep duration.
+  if(n <= 0){
+    return 0;
+  }
+  // Record the current clock tick.
+  acquire(&tickslock);
+  ticks0 = ticks;
+  release(&tickslock);
+  while(1){
+    // Check whether the process has been killed.
+    if(killed(myproc())){
+      return -1;
+    }
+    // Check whether the required time has elapsed.
+    acquire(&tickslock);
+    if(ticks - ticks0 >= (uint)n){
+      release(&tickslock);
+      break;
+    }
+    release(&tickslock);
+    // Voluntarily give up the CPU.
+    yield();
+  }
+  return 0;
+}
