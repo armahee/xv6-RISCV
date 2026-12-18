@@ -45,3 +45,4 @@ entry("uptime");
 entry("sync");
 entry("ps");
 entry("sleep");
+entry("psinfo");

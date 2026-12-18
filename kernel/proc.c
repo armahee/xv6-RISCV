@@ -701,3 +701,41 @@ procdump(void)
     printk("\n");
   }
 }
+
+int
+procinfo(int pid)
+{
+  if(pid <= 0){
+    printk("invalide pid\n");
+    return -1;
+  }
+  static char *states[] = {
+    // clang-format off
+    [UNUSED]    = "unused",
+    [USED]      = "used",
+    [SLEEPING]  = "sleep ",
+    [RUNNABLE]  = "runble",
+    [RUNNING]   = "run   ",
+    [ZOMBIE]    = "zombie"
+    // clang-format on
+  };
+  char *state;
+  for (struct proc *p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->pid == pid){
+      if (p->state >= 0 && p->state < NELEM(states) && states[p->state])
+        state = states[p->state];
+      else
+        state = "???";
+      printk("Process ID\t : %d\n", p->pid);
+      printk("Process Name\t : %s\n", p->name);
+      printk("Process State\t : %s\n", state);
+      printk("Memory Size\t : %ld bytes\n", p->sz);
+      release(&p->lock);
+      return 0;
+    }
+    release(&p->lock);
+  }
+  printk("pid not found\n");
+  return -1;
+}

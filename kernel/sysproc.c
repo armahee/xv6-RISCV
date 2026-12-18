@@ -154,3 +154,12 @@ sys_sleep(void)
   }
   return 0;
 }
+
+uint64
+sys_psinfo(void)
+{
+  int pid;
+  argint(0, &pid);
+  extern int procinfo(int);
+  return procinfo(pid);
+}
