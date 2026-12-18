@@ -721,6 +721,9 @@ procinfo(int pid)
   };
   char *state;
   for (struct proc *p = proc; p < &proc[NPROC]; p++) {
+    if (p->state == UNUSED){
+      continue;
+    }
     acquire(&p->lock);
     if (p->pid == pid){
       if (p->state >= 0 && p->state < NELEM(states) && states[p->state])
@@ -736,6 +739,6 @@ procinfo(int pid)
     }
     release(&p->lock);
   }
-  printk("pid not found\n");
+  printk("PID not found\n");
   return -1;
 }
