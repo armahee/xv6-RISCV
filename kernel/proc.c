@@ -705,10 +705,6 @@ procdump(void)
 int
 procinfo(int pid)
 {
-  if(pid <= 0){
-    printk("invalide pid\n");
-    return -1;
-  }
   static char *states[] = {
     // clang-format off
     [UNUSED]    = "unused",
@@ -739,6 +735,6 @@ procinfo(int pid)
     }
     release(&p->lock);
   }
-  printk("PID not found\n");
+  printk("Error: Process not found.\n");
   return -1;
 }
