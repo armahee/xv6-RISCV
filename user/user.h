@@ -30,6 +30,7 @@ int sleep(int); // prototype for the new sleep system call
 int psinfo(int);
 int psfilter(int);
 int pscount(void);
+int psstat(void);
 
 // ulib.c
 int stat(const char *, struct stat *);

@@ -761,12 +761,14 @@ procfilter(int state)
 
   int count = 0;
 
-  printk("PID\tSTATE\t\tNAME\n");
+
 
   for(struct proc *p = proc; p < &proc[NPROC]; p++){
     acquire(&p->lock);
 
     if(p->state == state){
+      if(count == 0)
+          printk("PID\tSTATE\t\tNAME\n");
       printk("%d\t%s\t%s\n", p->pid, states[p->state], p->name);
       count++;
     }
@@ -791,4 +793,47 @@ proccount(void)
   }
 
   return count;
+}
+
+void
+procstat(void)
+{
+  int unused = 0, used = 0, sleeping = 0, runnable = 0, running = 0, zombie = 0;
+
+  for (struct proc *p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    switch (p->state) {
+    case UNUSED:
+      unused++;
+      break;
+    case USED:
+      used++;
+      break;
+    case SLEEPING:
+      sleeping++;
+      break;
+    case RUNNABLE:
+      runnable++;
+      break;
+    case RUNNING:
+      running++;
+      break;
+    case ZOMBIE:
+      zombie++;
+      break;
+    }
+    release(&p->lock);
+  }
+
+  int allocated = used + sleeping + runnable + running + zombie;
+
+  printk("Process Table Statistics\n");
+  printk("Total Process Slots : %d\n", NPROC);
+  printk("Allocated Processes : %d\n", allocated);
+  printk("USED                : %d\n", used);
+  printk("SLEEPING            : %d\n", sleeping);
+  printk("RUNNABLE            : %d\n", runnable);
+  printk("RUNNING             : %d\n", running);
+  printk("ZOMBIE              : %d\n", zombie);
+  printk("UNUSED              : %d\n", unused);
 }

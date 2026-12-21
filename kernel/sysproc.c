@@ -183,3 +183,12 @@ sys_pscount(void)
 {
   return proccount();
 }
+
+extern void procstat(void);
+
+uint64
+sys_psstat(void)
+{
+  procstat();
+  return 0;
+}
