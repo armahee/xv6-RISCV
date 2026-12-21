@@ -24,3 +24,5 @@
 #define SYS_ps     23 //new system call ps
 #define SYS_sleep  24 //new system call sleep
 #define SYS_psinfo 25
+#define SYS_psfilter 26
+#define SYS_pscount 27

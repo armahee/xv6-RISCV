@@ -28,6 +28,8 @@ int sync(void);
 int ps(void); // prototype for the new ps system call
 int sleep(int); // prototype for the new sleep system call
 int psinfo(int);
+int psfilter(int);
+int pscount(void);
 
 // ulib.c
 int stat(const char *, struct stat *);

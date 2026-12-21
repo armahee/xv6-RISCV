@@ -106,6 +106,8 @@ extern uint64 sys_sync(void);
 extern uint64 sys_ps(void); // new declaration
 extern uint64 sys_sleep(void); // new declaration
 extern uint64 sys_psinfo(void);
+extern uint64 sys_psfilter(void);
+extern uint64 sys_pscount(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -136,6 +138,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_ps]      = sys_ps, // new table entry
   [SYS_sleep]   = sys_sleep, // new table entry
   [SYS_psinfo]  = sys_psinfo,
+  [SYS_psfilter] = sys_psfilter,
+  [SYS_pscount]  = sys_pscount,
   // clang-format on
 };
 

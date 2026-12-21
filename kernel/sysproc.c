@@ -164,3 +164,22 @@ sys_psinfo(void)
   argint(0, &pid);
   return procinfo(pid);
 }
+
+// psfilter(int state)
+extern int procfilter(int);
+
+uint64
+sys_psfilter(void)
+{
+  int state;
+  argint(0, &state);
+  return procfilter(state);
+}
+// pscount(void)
+extern int proccount(void);
+
+uint64
+sys_pscount(void)
+{
+  return proccount();
+}

@@ -706,26 +706,30 @@ int
 procinfo(int pid)
 {
   static char *states[] = {
-    // clang-format off
-    [UNUSED]    = "unused",
-    [USED]      = "used",
-    [SLEEPING]  = "sleep ",
-    [RUNNABLE]  = "runble",
-    [RUNNING]   = "run   ",
-    [ZOMBIE]    = "zombie"
-    // clang-format on
+
+    [UNUSED]    = "UNUSED",
+    [USED]      = "USED",
+    [SLEEPING]  = "SLEEPING",
+    [RUNNABLE]  = "RUNNABLE",
+    [RUNNING]   = "RUNNING",
+    [ZOMBIE]    = "ZOMBIE"
+
   };
-  char *state;
+
+  if(pid <= 0){
+    printk("Error: Invalid PID.\n");
+    return -1;
+  }
   for (struct proc *p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
     if (p->state == UNUSED){
+      release(&p->lock);
       continue;
     }
-    acquire(&p->lock);
+
     if (p->pid == pid){
-      if (p->state >= 0 && p->state < NELEM(states) && states[p->state])
-        state = states[p->state];
-      else
-        state = "???";
+      char *state = states[p->state];
+
       printk("Process ID\t : %d\n", p->pid);
       printk("Process Name\t : %s\n", p->name);
       printk("Process State\t : %s\n", state);
@@ -737,4 +741,54 @@ procinfo(int pid)
   }
   printk("Error: Process not found.\n");
   return -1;
+}
+
+int
+procfilter(int state)
+{
+  static char *states[] = {
+    [USED]     = "USED",
+    [SLEEPING] = "SLEEPING",
+    [RUNNABLE] = "RUNNABLE",
+    [RUNNING]  = "RUNNING",
+    [ZOMBIE]   = "ZOMBIE"
+  };
+
+  if(state < USED || state > ZOMBIE){
+    printk("Error: Invalid process state.\n");
+    return -1;
+  }
+
+  int count = 0;
+
+  printk("PID\tSTATE\t\tNAME\n");
+
+  for(struct proc *p = proc; p < &proc[NPROC]; p++){
+    acquire(&p->lock);
+
+    if(p->state == state){
+      printk("%d\t%s\t%s\n", p->pid, states[p->state], p->name);
+      count++;
+    }
+
+    release(&p->lock);
+  }
+
+  return count;
+}
+int
+proccount(void)
+{
+  int count = 0;
+
+  for(struct proc *p = proc; p < &proc[NPROC]; p++){
+    acquire(&p->lock);
+
+    if(p->state != UNUSED)
+      count++;
+
+    release(&p->lock);
+  }
+
+  return count;
 }
